@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<!--
+   ______                            __
+  / ____/___  ____ ___  ____  __  __/ /____  _____
+ / /   / __ \/ __ `__ \/ __ \/ / / / __/ _ \/ ___/
+/ /___/ /_/ / / / / / / /_/ / /_/ / /_/  __/ /
+\____/\____/_/ /_/ /_/ .___/\__,_/\__/\___/_/
+                    /_/
+        Created with Perplexity Computer
+        https://www.perplexity.ai/computer
+-->
+<meta name="generator" content="Perplexity Computer">
+<meta name="author" content="Perplexity Computer">
+<meta property="og:see_also" content="https://www.perplexity.ai/computer">
+<link rel="author" href="https://www.perplexity.ai/computer">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Czech Database</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #f0f1f3;
+  --border: #e2e4e8;
+  --text: #1a1d23;
+  --text-muted: #6b7280;
+  --text-faint: #9ca3af;
+  --primary: #1e5a8a;
+  --primary-light: #e8f0f8;
+  --primary-hover: #164870;
+  --accent: #0f766e;
+  --accent-light: #e6f5f3;
+  --export-color: #1e5a8a;
+  --import-color: #0f766e;
+  --danger: #b91c1c;
+  --radius: 8px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #111318;
+  --surface: #1a1d24;
+  --surface-2: #22262e;
+  --border: #2d3240;
+  --text: #e1e3e8;
+  --text-muted: #8b919c;
+  --text-faint: #5c6370;
+  --primary: #5a9fd4;
+  --primary-light: #1c2a3a;
+  --primary-hover: #78b4e0;
+  --accent: #34d399;
+  --accent-light: #1a2e2a;
+  --export-color: #5a9fd4;
+  --import-color: #34d399;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.2);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.3);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; font-family: var(--font); color: var(--text); background: var(--bg); }
+body { font-size: 14px; line-height: 1.5; }
+
+/* Login Gate */
+#login-gate {
+  display: flex; align-items: center; justify-content: center;
+  height: 100vh; background: var(--bg);
+}
+.login-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 40px; width: 380px; max-width: 90vw;
+  box-shadow: var(--shadow-md); text-align: center;
+}
+.login-box h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.login-box p { color: var(--text-muted); font-size: 13px; margin-bottom: 24px; }
+.login-box input {
+  width: 100%; padding: 10px 14px; border: 1px solid var(--border);
+  border-radius: 6px; font-size: 14px; background: var(--surface-2);
+  color: var(--text); outline: none; margin-bottom: 12px;
+}
+.login-box input:focus { border-color: var(--primary); }
+.login-box button {
+  width: 100%; padding: 10px; background: var(--primary); color: #fff;
+  border: none; border-radius: 6px; font-size: 14px; font-weight: 600;
+  cursor: pointer;
+}
+.login-box button:hover { background: var(--primary-hover); }
+.login-error { color: var(--danger); font-size: 12px; margin-top: 8px; display: none; }
+
+/* Dashboard Layout */
+#dashboard { display: none; height: 100vh; grid-template-rows: auto 1fr; }
+.header-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+  gap: 16px; flex-wrap: wrap;
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-left h1 { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.header-left span { font-size: 12px; color: var(--text-muted); padding: 2px 8px; background: var(--surface-2); border-radius: 12px; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+.theme-toggle {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 8px; cursor: pointer; color: var(--text-muted); display: flex; align-items: center;
+}
+.btn-export {
+  background: var(--primary); color: #fff; border: none; border-radius: 6px;
+  padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.btn-export:hover { background: var(--primary-hover); }
+
+.main-area {
+  overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px;
+}
+
+/* Filters */
+.filters-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; align-items: center;
+}
+.filter-group { display: flex; align-items: center; gap: 4px; }
+.filter-group label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.filter-select {
+  padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); color: var(--text); font-size: 13px; cursor: pointer;
+}
+.filter-search {
+  padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); color: var(--text); font-size: 13px; min-width: 200px;
+}
+.filter-search::placeholder { color: var(--text-faint); }
+.filter-clear {
+  background: none; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 12px; font-size: 12px; color: var(--text-muted); cursor: pointer;
+}
+.filter-clear:hover { background: var(--surface-2); }
+
+/* KPI Cards */
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px; box-shadow: var(--shadow-sm);
+}
+.kpi-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 4px; }
+.kpi-value { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; line-height: 1.1; }
+.kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* Charts Row */
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.chart-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow-sm);
+}
+.chart-card h3 { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+.chart-wrap { position: relative; height: 260px; }
+
+/* Data Table */
+.table-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.table-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+}
+.table-header h3 { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.table-count { font-size: 12px; color: var(--text-faint); }
+.table-scroll { overflow-x: auto; max-height: 500px; overflow-y: auto; overscroll-behavior: contain; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+thead { position: sticky; top: 0; z-index: 1; }
+th {
+  background: var(--surface-2); padding: 8px 12px; text-align: left;
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--text-muted); border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
+}
+th:hover { color: var(--text); }
+th .sort-arrow { margin-left: 4px; opacity: 0.4; }
+th.sorted .sort-arrow { opacity: 1; color: var(--primary); }
+td { padding: 7px 12px; border-bottom: 1px solid var(--border); }
+tr:hover td { background: var(--primary-light); }
+.dir-badge {
+  display: inline-block; padding: 1px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 600;
+}
+.dir-export { background: var(--primary-light); color: var(--export-color); }
+.dir-import { background: var(--accent-light); color: var(--import-color); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Pagination */
+.pagination {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 16px; border-top: 1px solid var(--border);
+}
+.pagination span { font-size: 12px; color: var(--text-muted); }
+.pagination-btns { display: flex; gap: 4px; }
+.pg-btn {
+  padding: 4px 10px; border: 1px solid var(--border); border-radius: 4px;
+  background: var(--surface); color: var(--text); font-size: 12px; cursor: pointer;
+}
+.pg-btn:hover { background: var(--surface-2); }
+.pg-btn:disabled { opacity: 0.4; cursor: default; }
+.pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* Footer */
+.dashboard-footer {
+  padding: 12px 24px; text-align: center; font-size: 11px; color: var(--text-faint);
+}
+.dashboard-footer a { color: var(--text-muted); text-decoration: none; }
+.dashboard-footer a:hover { text-decoration: underline; }
+
+/* Agent Dropdown */
+.agent-dropdown {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 20;
+  max-height: 260px; overflow-y: auto; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow-md);
+  margin-top: 2px; min-width: 260px;
+}
+.agent-dropdown .agent-opt {
+  padding: 6px 10px; font-size: 13px; cursor: pointer; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.agent-dropdown .agent-opt:hover, .agent-dropdown .agent-opt.highlighted {
+  background: var(--primary-light); color: var(--text);
+}
+.agent-dropdown .agent-opt.all-opt {
+  font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .charts-row { grid-template-columns: 1fr; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .header-bar { padding: 10px 16px; }
+  .main-area { padding: 16px; }
+  .filter-search { min-width: 140px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Login Gate -->
+<div id="login-gate">
+  <div class="login-box">
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" style="margin: 0 auto 16px;">
+      <rect x="2" y="2" width="36" height="36" rx="8" stroke="var(--primary)" stroke-width="2.5"/>
+      <path d="M12 26V16L20 10L28 16V26" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10 28H30" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="3" fill="var(--primary)"/>
+    </svg>
+    <h1>Czech Database</h1>
+    <p>Ocean Shipper/Consignee Database</p>
+    <form id="login-form">
+      <input type="text" id="login-user" placeholder="Username" autocomplete="username" required>
+      <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit">Sign In</button>
+    </form>
+    <div class="login-error" id="login-error">Invalid credentials. Please try again.</div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+  <div class="header-bar">
+    <div class="header-left">
+      <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+        <rect x="2" y="2" width="36" height="36" rx="8" stroke="var(--primary)" stroke-width="2.5"/>
+        <path d="M12 26V16L20 10L28 16V26" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M10 28H30" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="20" cy="20" r="3" fill="var(--primary)"/>
+      </svg>
+      <h1>Czech Database</h1>
+      <span id="record-count">34,500 shipments</span>
+    </div>
+    <div class="header-right">
+      <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
+        <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="btn-export" onclick="exportCSV()">Export CSV</button>
+    </div>
+  </div>
+
+  <div class="main-area">
+    <!-- Filters -->
+    <div class="filters-bar">
+      <div class="filter-group">
+        <label>Year</label>
+        <select class="filter-select" id="f-year" onchange="applyFilters()">
+          <option value="">All</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Month</label>
+        <select class="filter-select" id="f-month" onchange="applyFilters()">
+          <option value="">All</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Direction</label>
+        <select class="filter-select" id="f-dir" onchange="applyFilters()">
+          <option value="">All</option>
+          <option value="Export">Export</option>
+          <option value="Import">Import</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Region</label>
+        <select class="filter-select" id="f-region" onchange="applyFilters()">
+          <option value="">All</option>
+        </select>
+      </div>
+      <div class="filter-group" style="position:relative;">
+        <label>Agent</label>
+        <input class="filter-select" id="f-agent" type="text" placeholder="All" autocomplete="off"
+          onfocus="showAgentDropdown()" oninput="filterAgentDropdown()">
+        <div id="agent-dropdown" class="agent-dropdown" style="display:none;"></div>
+      </div>
+      <input class="filter-search" id="f-search" type="text" placeholder="Search shipper, consignee, port..." oninput="applyFilters()">
+      <button class="filter-clear" onclick="clearFilters()">Clear all</button>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Shipments</div>
+        <div class="kpi-value" id="kpi-total">0</div>
+        <div class="kpi-sub" id="kpi-total-sub"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Export</div>
+        <div class="kpi-value" id="kpi-export" style="color:var(--export-color)">0</div>
+        <div class="kpi-sub" id="kpi-export-pct"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Import</div>
+        <div class="kpi-value" id="kpi-import" style="color:var(--import-color)">0</div>
+        <div class="kpi-sub" id="kpi-import-pct"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total TEU</div>
+        <div class="kpi-value" id="kpi-teu">0</div>
+        <div class="kpi-sub" id="kpi-teu-sub"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Weight Measure</div>
+        <div class="kpi-value" id="kpi-wm">0</div>
+        <div class="kpi-sub">Sum (non-TEU rows)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Unique Agents</div>
+        <div class="kpi-value" id="kpi-agents">0</div>
+        <div class="kpi-sub" id="kpi-agents-sub"></div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>Shipments by Region</h3>
+        <div class="chart-wrap"><canvas id="chart-region"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Monthly Volume Trend</h3>
+        <div class="chart-wrap"><canvas id="chart-trend"></canvas></div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>Direction Split by Year</h3>
+        <div class="chart-wrap"><canvas id="chart-dir-year"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Top 10 Agents</h3>
+        <div class="chart-wrap"><canvas id="chart-agents"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Shipment Records</h3>
+        <span class="table-count" id="table-count">Showing 0 of 0</span>
+      </div>
+      <div class="table-scroll" id="table-scroll">
+        <table>
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span id="page-info">Page 1 of 1</span>
+        <div class="pagination-btns" id="page-btns"></div>
+      </div>
+    </div>
+
+    <div class="dashboard-footer">
+      <p>Czech Ocean Shipper/Consignee Database &middot; May 2018 &ndash; Dec 2025 &middot;
+        <a href="https://www.perplexity.ai/computer" target="_blank" rel="noopener noreferrer">Created with Perplexity Computer</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+// ── Config ──
+const CREDENTIALS = { user: 'friends', pass: 'OurFUtuRE' };
+const PAGE_SIZE = 50;
+const MONTHS_ORDER = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const REGION_COLORS = {
+  'North America': '#1e5a8a',
+  'China': '#b91c1c',
+  'Middle East and India': '#d97706',
+  'Rest of Asia': '#7c3aed',
+  'South Amerika': '#059669',
+  'Afrika': '#92400e',
+  'Europe': '#6b7280'
+};
+
+let filteredData = [];
+let currentPage = 1;
+let sortCol = null;
+let sortAsc = true;
+let chartRegion, chartTrend, chartDirYear, chartAgents;
+
+// ── Theme ──
+let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+document.documentElement.setAttribute('data-theme', theme);
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  const icon = document.getElementById('theme-icon');
+  icon.innerHTML = theme === 'dark'
+    ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  updateChartColors();
+}
+
+// ── Login ──
+document.getElementById('login-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  if (u === CREDENTIALS.user && p === CREDENTIALS.pass) {
+    document.getElementById('login-gate').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'grid';
+    initDashboard();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+});
+
+// ── Init ──
+function initDashboard() {
+  populateFilters();
+  applyFilters();
+}
+
+function populateFilters() {
+  const years = [...new Set(DASHBOARD_DATA.map(r => r.Year).filter(Boolean))].sort();
+  const regions = [...new Set(DASHBOARD_DATA.map(r => r.Region).filter(Boolean))].sort();
+  const agents = [...new Set(DASHBOARD_DATA.map(r => r.Agent).filter(Boolean))].sort();
+  const months = [...new Set(DASHBOARD_DATA.map(r => r.Month).filter(Boolean))].sort((a,b) => MONTHS_ORDER.indexOf(a) - MONTHS_ORDER.indexOf(b));
+
+  fillSelect('f-year', years);
+  fillSelect('f-month', months);
+  fillSelect('f-region', regions);
+  window._allAgents = agents;
+  document.getElementById('f-agent').value = '';
+}
+
+function fillSelect(id, items) {
+  const sel = document.getElementById(id);
+  const current = sel.value;
+  while (sel.options.length > 1) sel.remove(1);
+  items.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v; opt.textContent = v;
+    sel.appendChild(opt);
+  });
+  sel.value = current;
+}
+
+function clearFilters() {
+  ['f-year','f-month','f-dir','f-region','f-agent'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-search').value = '';
+  _agentSelected = '';
+  applyFilters();
+}
+
+// ── Filtering ──
+function applyFilters() {
+  const year = document.getElementById('f-year').value;
+  const month = document.getElementById('f-month').value;
+  const dir = document.getElementById('f-dir').value;
+  const region = document.getElementById('f-region').value;
+  const agent = document.getElementById('f-agent').value;
+  const search = document.getElementById('f-search').value.toLowerCase().trim();
+
+  filteredData = DASHBOARD_DATA.filter(r => {
+    if (year && r.Year != year) return false;
+    if (month && r.Month !== month) return false;
+    if (dir && r.Direction !== dir) return false;
+    if (region && r.Region !== region) return false;
+    if (agent && r.Agent !== agent) return false;
+    if (search) {
+      const hay = [r.Shipper, r.Consignee, r.POL, r.POD, r.Agent].filter(Boolean).join(' ').toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+
+  currentPage = 1;
+  sortCol = null;
+  updateKPIs();
+  updateCharts();
+  renderTable();
+}
+
+// ── KPIs ──
+function fmt(n) { return n.toLocaleString('en-US'); }
+
+function updateKPIs() {
+  const total = filteredData.length;
+  const exports = filteredData.filter(r => r.Direction === 'Export').length;
+  const imports = filteredData.filter(r => r.Direction === 'Import').length;
+  const teu = filteredData.reduce((s, r) => s + (r.TEU || 0), 0);
+  const wm = filteredData.reduce((s, r) => s + (r['Weight Measure'] || 0), 0);
+  const agents = new Set(filteredData.map(r => r.Agent).filter(Boolean)).size;
+
+  document.getElementById('kpi-total').textContent = fmt(total);
+  document.getElementById('kpi-total-sub').textContent = `of ${fmt(DASHBOARD_DATA.length)} total`;
+  document.getElementById('kpi-export').textContent = fmt(exports);
+  document.getElementById('kpi-export-pct').textContent = total ? `${((exports/total)*100).toFixed(1)}%` : '';
+  document.getElementById('kpi-import').textContent = fmt(imports);
+  document.getElementById('kpi-import-pct').textContent = total ? `${((imports/total)*100).toFixed(1)}%` : '';
+  document.getElementById('kpi-teu').textContent = fmt(Math.round(teu));
+  document.getElementById('kpi-teu-sub').textContent = `${fmt(filteredData.filter(r=>r.TEU).length)} rows with TEU`;
+  document.getElementById('kpi-wm').textContent = fmt(Math.round(wm));
+  document.getElementById('kpi-agents').textContent = fmt(agents);
+  document.getElementById('kpi-agents-sub').textContent = `Active in selection`;
+  document.getElementById('record-count').textContent = `${fmt(total)} shipments`;
+}
+
+// ── Charts ──
+function getChartTextColor() { return theme === 'dark' ? '#9ca3af' : '#6b7280'; }
+function getChartGridColor() { return theme === 'dark' ? '#2d3240' : '#e5e7eb'; }
+
+function updateChartColors() {
+  const textColor = getChartTextColor();
+  const gridColor = getChartGridColor();
+  [chartRegion, chartTrend, chartDirYear, chartAgents].forEach(c => {
+    if (!c) return;
+    if (c.options.scales?.x) {
+      c.options.scales.x.ticks.color = textColor;
+      c.options.scales.x.grid.color = gridColor;
+    }
+    if (c.options.scales?.y) {
+      c.options.scales.y.ticks.color = textColor;
+      c.options.scales.y.grid.color = gridColor;
+    }
+    if (c.options.plugins?.legend?.labels) {
+      c.options.plugins.legend.labels.color = textColor;
+    }
+    c.update('none');
+  });
+}
+
+function updateCharts() {
+  updateRegionChart();
+  updateTrendChart();
+  updateDirYearChart();
+  updateAgentsChart();
+}
+
+function updateRegionChart() {
+  const counts = {};
+  filteredData.forEach(r => { if (r.Region) counts[r.Region] = (counts[r.Region]||0)+1; });
+  const labels = Object.keys(counts).sort((a,b) => counts[b]-counts[a]);
+  const values = labels.map(l => counts[l]);
+  const colors = labels.map(l => REGION_COLORS[l] || '#6b7280');
+
+  if (chartRegion) chartRegion.destroy();
+  chartRegion = new Chart(document.getElementById('chart-region'), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 0 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { color: getChartTextColor(), font: { size: 11 }, padding: 8, usePointStyle: true, pointStyleWidth: 8 } }
+      }
+    }
+  });
+}
+
+function updateTrendChart() {
+  const grouped = {};
+  filteredData.forEach(r => {
+    if (!r.Year || !r.Month) return;
+    const mi = MONTHS_ORDER.indexOf(r.Month);
+    const key = `${r.Year}-${String(mi+1).padStart(2,'0')}`;
+    grouped[key] = (grouped[key]||0) + 1;
+  });
+  const keys = Object.keys(grouped).sort();
+  const labels = keys.map(k => {
+    const [y, m] = k.split('-');
+    return `${MONTHS_ORDER[parseInt(m)-1]?.substring(0,3)} ${y.substring(2)}`;
+  });
+  const values = keys.map(k => grouped[k]);
+
+  if (chartTrend) chartTrend.destroy();
+  chartTrend = new Chart(document.getElementById('chart-trend'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label: 'Shipments', data: values, backgroundColor: 'rgba(30,90,138,0.7)', borderRadius: 3 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: getChartTextColor(), font: { size: 10 }, maxRotation: 45 }, grid: { display: false } },
+        y: { ticks: { color: getChartTextColor() }, grid: { color: getChartGridColor() }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+function updateDirYearChart() {
+  const years = [...new Set(filteredData.map(r=>r.Year).filter(Boolean))].sort();
+  const expData = years.map(y => filteredData.filter(r=>r.Year===y && r.Direction==='Export').length);
+  const impData = years.map(y => filteredData.filter(r=>r.Year===y && r.Direction==='Import').length);
+
+  if (chartDirYear) chartDirYear.destroy();
+  chartDirYear = new Chart(document.getElementById('chart-dir-year'), {
+    type: 'bar',
+    data: {
+      labels: years.map(String),
+      datasets: [
+        { label: 'Export', data: expData, backgroundColor: 'rgba(30,90,138,0.8)', borderRadius: 3 },
+        { label: 'Import', data: impData, backgroundColor: 'rgba(15,118,110,0.8)', borderRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: getChartTextColor(), font: { size: 11 }, usePointStyle: true } } },
+      scales: {
+        x: { ticks: { color: getChartTextColor() }, grid: { display: false }, stacked: true },
+        y: { ticks: { color: getChartTextColor() }, grid: { color: getChartGridColor() }, stacked: true, beginAtZero: true }
+      }
+    }
+  });
+}
+
+function updateAgentsChart() {
+  const counts = {};
+  filteredData.forEach(r => { if (r.Agent) counts[r.Agent] = (counts[r.Agent]||0)+1; });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0, 10);
+  const labels = sorted.map(s => s[0].length > 28 ? s[0].substring(0,26)+'...' : s[0]);
+  const values = sorted.map(s => s[1]);
+
+  if (chartAgents) chartAgents.destroy();
+  chartAgents = new Chart(document.getElementById('chart-agents'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label: 'Shipments', data: values, backgroundColor: 'rgba(124,58,237,0.7)', borderRadius: 3 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: getChartTextColor() }, grid: { color: getChartGridColor() }, beginAtZero: true },
+        y: { ticks: { color: getChartTextColor(), font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ── Table ──
+const TABLE_COLS = [
+  { key: 'Shipper', label: 'Shipper' },
+  { key: 'Consignee', label: 'Consignee' },
+  { key: 'Region', label: 'Region' },
+  { key: 'POL', label: 'POL' },
+  { key: 'POD', label: 'POD' },
+  { key: 'Direction', label: 'Dir' },
+  { key: 'Agent', label: 'Agent' },
+  { key: 'Month', label: 'Month' },
+  { key: 'Year', label: 'Year', numeric: true },
+  { key: 'Containers', label: 'Containers', numeric: true },
+  { key: 'TEU', label: 'TEU', numeric: true },
+  { key: 'Weight Measure', label: 'Wt. Meas.', numeric: true }
+];
+
+function renderTableHead() {
+  const thead = document.getElementById('table-head');
+  thead.innerHTML = '<tr>' + TABLE_COLS.map((c, i) =>
+    `<th class="${sortCol === i ? 'sorted' : ''}" onclick="sortTable(${i})">${c.label}<span class="sort-arrow">${sortCol === i ? (sortAsc ? '▲' : '▼') : '↕'}</span></th>`
+  ).join('') + '</tr>';
+}
+
+function renderTable() {
+  renderTableHead();
+  const total = filteredData.length;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (currentPage > pages) currentPage = pages;
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageData = filteredData.slice(start, start + PAGE_SIZE);
+
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = pageData.map(r => '<tr>' + TABLE_COLS.map(c => {
+    const v = r[c.key];
+    if (c.key === 'Direction') {
+      const cls = v === 'Export' ? 'dir-export' : 'dir-import';
+      return `<td><span class="dir-badge ${cls}">${v || ''}</span></td>`;
+    }
+    if (c.numeric && v != null) return `<td class="num">${typeof v === 'number' ? v.toLocaleString('en-US', {maximumFractionDigits: 2}) : v}</td>`;
+    return `<td>${v || ''}</td>`;
+  }).join('') + '</tr>').join('');
+
+  document.getElementById('table-count').textContent = `Showing ${start+1}-${Math.min(start+PAGE_SIZE, total)} of ${fmt(total)}`;
+  document.getElementById('page-info').textContent = `Page ${currentPage} of ${pages}`;
+
+  // Pagination
+  const btns = document.getElementById('page-btns');
+  btns.innerHTML = '';
+  const addBtn = (label, page, disabled, active) => {
+    const b = document.createElement('button');
+    b.className = 'pg-btn' + (active ? ' active' : '');
+    b.textContent = label;
+    b.disabled = disabled;
+    b.onclick = () => { currentPage = page; renderTable(); document.getElementById('table-scroll').scrollTop = 0; };
+    btns.appendChild(b);
+  };
+  addBtn('‹', currentPage-1, currentPage<=1, false);
+  const range = [];
+  for (let i = Math.max(1, currentPage-2); i <= Math.min(pages, currentPage+2); i++) range.push(i);
+  if (range[0] > 1) { addBtn('1', 1, false, currentPage===1); if (range[0] > 2) addBtn('...', range[0]-1, false, false); }
+  range.forEach(i => addBtn(String(i), i, false, currentPage===i));
+  if (range[range.length-1] < pages) { if (range[range.length-1] < pages-1) addBtn('...', range[range.length-1]+1, false, false); addBtn(String(pages), pages, false, currentPage===pages); }
+  addBtn('›', currentPage+1, currentPage>=pages, false);
+}
+
+function sortTable(colIdx) {
+  if (sortCol === colIdx) { sortAsc = !sortAsc; }
+  else { sortCol = colIdx; sortAsc = true; }
+  const key = TABLE_COLS[colIdx].key;
+  const numeric = TABLE_COLS[colIdx].numeric;
+  filteredData.sort((a, b) => {
+    let va = a[key], vb = b[key];
+    if (va == null) va = numeric ? -Infinity : '';
+    if (vb == null) vb = numeric ? -Infinity : '';
+    if (numeric) return sortAsc ? va - vb : vb - va;
+    return sortAsc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+  });
+  currentPage = 1;
+  renderTable();
+}
+
+// ── Agent Dropdown ──
+let _agentSelected = '';
+
+function showAgentDropdown() {
+  filterAgentDropdown();
+  document.getElementById('agent-dropdown').style.display = 'block';
+}
+
+function filterAgentDropdown() {
+  const input = document.getElementById('f-agent');
+  const dd = document.getElementById('agent-dropdown');
+  const q = input.value.toLowerCase().trim();
+  const agents = window._allAgents || [];
+  const filtered = q ? agents.filter(a => a.toLowerCase().includes(q)) : agents;
+  const shown = filtered.slice(0, 100);
+
+  let html = '<div class="agent-opt all-opt" onclick="selectAgent(\'\')">' +
+    'All agents (' + agents.length + ')</div>';
+  shown.forEach(a => {
+    html += '<div class="agent-opt" onclick="selectAgent(\'' + a.replace(/'/g, "\\'") + '\')">' +
+      escHtml(a) + '</div>';
+  });
+  if (filtered.length > 100) {
+    html += '<div style="padding:6px 10px;font-size:11px;color:var(--text-faint);">' +
+      (filtered.length - 100) + ' more — type to narrow</div>';
+  }
+  dd.innerHTML = html;
+  dd.style.display = 'block';
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function selectAgent(val) {
+  _agentSelected = val;
+  document.getElementById('f-agent').value = val;
+  document.getElementById('agent-dropdown').style.display = 'none';
+  applyFilters();
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(e) {
+  const dd = document.getElementById('agent-dropdown');
+  const input = document.getElementById('f-agent');
+  if (dd && !dd.contains(e.target) && e.target !== input) {
+    dd.style.display = 'none';
+    if (input.value && !(window._allAgents || []).includes(input.value)) {
+      input.value = _agentSelected;
+    }
+  }
+});
+
+// ── Export CSV ──
+function exportCSV() {
+  const headers = TABLE_COLS.map(c => c.label);
+  const rows = filteredData.map(r => TABLE_COLS.map(c => {
+    const v = r[c.key];
+    if (v == null) return '';
+    const s = String(v);
+    return s.includes(',') || s.includes('"') ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }));
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'czech_shipments_export.csv';
+  a.click();
+}
+</script>
+<script data-pplx-inline-edit>
+(function(){
+  if(window===window.top)return;
+  function inlineAll(orig,clone){
+    if(orig.nodeType!==1)return;
+    try{
+      var cs=getComputedStyle(orig);
+      var t='';
+      for(var i=0;i<cs.length;i++){t+=cs[i]+':'+cs.getPropertyValue(cs[i])+';';}
+      clone.style.cssText=t;
+    }catch(e){}
+    var oc=orig.children,cc=clone.children;
+    for(var j=0;j<oc.length&&j<cc.length;j++){inlineAll(oc[j],cc[j]);}
+  }
+  function stripExternal(clone){
+    var imgs=clone.querySelectorAll('img');
+    for(var i=0;i<imgs.length;i++){
+      var s=imgs[i].getAttribute('src');
+      if(s&&!s.startsWith('data:'))imgs[i].removeAttribute('src');
+    }
+    var all=clone.querySelectorAll('*');
+    for(var i=0;i<all.length;i++){
+      var st=all[i].style.cssText;
+      if(st&&st.indexOf('url(')>=0){
+        all[i].style.cssText=st.replace(/url\(["']?(?!data:)[^)"']*["']?\)/gi,'none');
+      }
+    }
+  }
+  window.addEventListener('message',function(e){
+    if(!e.data||e.data.type!=='INLINE_EDIT_CAPTURE_REQUEST')return;
+    var scrollX=window.scrollX||window.pageXOffset||0;
+    var scrollY=window.scrollY||window.pageYOffset||0;
+    var w=window.innerWidth,h=window.innerHeight;
+    try{
+      var clone=document.documentElement.cloneNode(true);
+      var rm=clone.querySelectorAll('script,link[rel="stylesheet"],style');
+      for(var i=0;i<rm.length;i++){rm[i].remove();}
+      inlineAll(document.documentElement,clone);
+      stripExternal(clone);
+      var html=new XMLSerializer().serializeToString(clone);
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'
+        +'<foreignObject width="100%" height="100%">'
+        +'<div xmlns="http://www.w3.org/1999/xhtml" style="width:'+w+'px;height:'+h+'px;overflow:hidden">'
+        +'<div style="transform:translate(-'+scrollX+'px,-'+scrollY+'px);transform-origin:top left">'
+        +html+'</div></div></foreignObject></svg>';
+      var svgUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+      var img=new Image();
+      img.onload=function(){
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0);
+        window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:c.toDataURL('image/png'),scrollX:scrollX,scrollY:scrollY},'*');
+      };
+      img.onerror=function(){
+        window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:null,scrollX:scrollX,scrollY:scrollY},'*');
+      };
+      img.src=svgUrl;
+    }catch(err){
+      window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:null,scrollX:scrollX,scrollY:scrollY},'*');
+    }
+  });
+})();
+</script></body>
+</html>
